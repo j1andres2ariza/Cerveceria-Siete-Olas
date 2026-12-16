@@ -1,5 +1,5 @@
 import { B as SYM_ITERATOR, C as ERROR_CONSTRUCTOR, D as PROMISE_CONSTRUCTOR, G as SerovalMalformedNodeError, H as SerovalConflictedNodeIdError, I as SYMBOL_REF, K as SerovalMissingInstanceError, Q as SerovalUnsupportedNodeError, R as SYM_ASYNC_ITERATOR, S as CONSTANT_VAL, U as SerovalDepthLimitError, V as SYM_TO_STRING_TAG, W as SerovalDeserializationError, Y as SerovalPluginValidationError, ct as getReference, dt as isSequence, et as Stream, ft as isStream, gt as streamToAsyncIterable, mt as sequenceToIterator, ot as deserializeString, pt as resolvePlugins, q as SerovalMissingPluginError, rt as createSequence, tt as TEMPORAL_TYPE_NAME, z as SYM_IS_CONCAT_SPREADABLE } from "./@tanstack/react-router+[...].mjs";
-import { d as decodeArrayBuffer, f as getTypedArrayConstructor } from "./@tanstack/router-core+[...].mjs";
+import { m as getTypedArrayConstructor, p as decodeArrayBuffer } from "./@tanstack/router-core+[...].mjs";
 // node_modules/seroval/dist/read-BSFu4fPn.js
 function isValidKey(key) {
 	switch (key) {

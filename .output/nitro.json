@@ -1,5 +1,5 @@
 {
-  "date": "2026-11-17T15:40:43.093Z",
+  "date": "2026-12-16T22:32:18.954Z",
   "preset": "cloudflare-module",
   "framework": {
     "name": "nitro",
@@ -16,8 +16,8 @@
   },
   "config": {
     "cloudflare": {
-      "deployConfig": true,
-      "nodeCompat": true
+      "nodeCompat": true,
+      "deployConfig": true
     }
   }
 }

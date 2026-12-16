@@ -1,0 +1,10 @@
+{
+  // Configuración base de Cloudflare Workers. Nitro la combina al compilar
+  // y genera .output/server/wrangler.json, que es lo que se publica.
+  "name": "cerveceria-siete-olas",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true }
+  // Las llaves secretas NO van aquí: se guardan con `npx wrangler secret put NOMBRE`
+  // o en el panel de Cloudflare (Workers → cerveceria-siete-olas → Settings → Variables).
+}

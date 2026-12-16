@@ -23,10 +23,10 @@ function consumeLastCapturedError() {
 }
 function renderErrorPage() {
 	return `<!doctype html>
-<html lang="en">
+<html lang="es-CO">
   <head>
     <meta charset="utf-8" />
-    <title>This page didn't load</title>
+    <title>Esta página no cargó</title>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <style>
       body { font: 15px/1.5 system-ui, -apple-system, sans-serif; background: #fafafa; color: #111; display: grid; place-items: center; min-height: 100vh; margin: 0; padding: 1.5rem; }
@@ -41,11 +41,11 @@ function renderErrorPage() {
   </head>
   <body>
     <div class="card">
-      <h1>This page didn't load</h1>
-      <p>Something went wrong on our end. You can try refreshing or head back home.</p>
+      <h1>Esta página no cargó</h1>
+      <p>Algo falló de nuestro lado. Intenta de nuevo o vuelve al inicio.</p>
       <div class="actions">
-        <button class="primary" onclick="location.reload()">Try again</button>
-        <a class="secondary" href="/">Go home</a>
+        <button class="primary" onclick="location.reload()">Intentar de nuevo</button>
+        <a class="secondary" href="/">Volver al inicio</a>
       </div>
     </div>
   </body>
@@ -53,7 +53,7 @@ function renderErrorPage() {
 }
 var serverEntryPromise;
 async function getServerEntry() {
-	if (!serverEntryPromise) serverEntryPromise = import("./server-CLq2TdHV.mjs").then((n) => n.t).then((m) => m.default ?? m);
+	if (!serverEntryPromise) serverEntryPromise = import("./server-DjPiRvBB.mjs").then((n) => n.t).then((m) => m.default ?? m);
 	return serverEntryPromise;
 }
 async function normalizeCatastrophicSsrResponse(response) {

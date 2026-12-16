@@ -1,13 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import cervezas from "@/assets/Cervezas.jpg";
-import ipaIndian from "@/assets/Ipa Indian.jpg";
-import irish from "@/assets/Irish.jpg";
-import kolsh from "@/assets/Kolsh.jpg";
-import porter from "@/assets/Porter.jpg";
-import paleAle from "@/assets/Pale Ale.jpg";
+import cervezas from "@/assets/cervezas/portada-siete-olas.webp";
 import Arrecife from "@/assets/Arrecife.jpg";
-import golden from "@/assets/Golden.jpg";
 import foodBurger from "@/assets/food-burger.jpg";
 import foodPicada from "@/assets/food-picada.jpg";
 import ambience from "@/assets/ambience.jpg";
@@ -19,6 +13,10 @@ import carne7 from "@/assets/carnevip.jpg"
 import camarones from "@/assets/camarones.jpg"
 import carne from "@/assets/carne.jpg"
 import arroz from "@/assets/arroz.jpg"
+import { beers } from "@/lib/cervezas";
+import { BeerParade } from "@/components/BeerParade";
+import { ArmaTuCaja } from "@/components/ArmaTuCaja";
+import { guardarReserva, suscribirBoletin } from "@/lib/contacto";
 
 export const Route = createFileRoute("/")({
   component: Home,
@@ -29,51 +27,7 @@ export const Route = createFileRoute("/")({
 
 const WHATSAPP_NUMBER = "573235981754";
 
-const beers = [
-  {
-    name: "Cinto",
-    style: "PALE ALE",
-    abv: "4.3%",
-    notes: "Suave, floral y refrescante como la brisa de El Rodadero.",
-    image: ipaIndian,
-  },
-  {
-    name: "Gayraca",
-    style: "Red Ale",
-    abv: "5.0%",
-    notes: "Maltas tostadas, caramelo suave y un cierre seco.",
-    image: irish,
-  },
-  {
-    name: "Neguaje",
-    style: "Con Maracuyá",
-    abv: "4.0%",
-    ibu: "25",
-    notes: "Maltas tostadas, caramelo suave y un cierre seco.",
-    image: kolsh,
-  },
-  {
-    name: "Granate",
-    style: "Café",
-    abv: "6.0%",
-    notes: "Café, cacao y notas de panela sobre un cuerpo sedoso.",
-    image: porter,
-  },
-  {
-    name: "Chengue",
-    style: "Lulo",
-    abv: "5.0%",
-    notes: "Plátano y clavo, turbia y refrescante en cada sorbo.",
-    image: paleAle,
-  },
-  {
-    name: "Inca Inca",
-    style: "Miel",
-    abv: "4.3%",
-    notes: "Nuestra rotativa. Cada mes, una nueva ola por descubrir.",
-    image: golden,
-  },
-];
+// Las cervezas (nombre, estilo, foto…) se editan en src/lib/cervezas.ts
 
 const testimonials = [
   {
@@ -114,6 +68,7 @@ function Home() {
       <Hero onReserve={() => setReserveOpen(true)} />
       <About />
       <Beers />
+      <ArmaTuCaja />
       <Gastronomy />
       <Menu />
       <Experiences />
@@ -140,6 +95,7 @@ function Nav({ onReserve }: { onReserve: () => void }) {
         </a>
         <nav className="hidden md:flex items-center gap-6 text-sm text-muted-foreground">
           <a href="#cervezas" className="hover:text-foreground transition">Cervezas</a>
+          <a href="#tienda" className="hover:text-foreground transition">Tienda</a>
           <a href="#cocina" className="hover:text-foreground transition">Cocina</a>
           <a href="#menu" className="hover:text-foreground transition">Menú</a>
           <a href="#experiencias" className="hover:text-foreground transition">Experiencias</a>
@@ -163,10 +119,11 @@ function Hero({ onReserve }: { onReserve: () => void }) {
     <section id="top" className="relative min-h-[100svh] flex items-end overflow-hidden">
       <img
         src={cervezas}
-        alt="Las seis cervezas artesanales de Siete Olas: IPA Indian, Irish, Köls, Negra Tayrona, Trigo Bahía y Séptima Ola, sobre una barra al atardecer caribeño"
-        width={1920}
-        height={1280}
-        className="absolute inset-0 h-full w-full object-cover"
+        alt="Las siete cervezas artesanales de Siete Olas en fila sobre la barra: Inca Inca, Arrecife, Granate, Cinto, Chengue, Neguaje y Gayraca"
+        width={2400}
+        height={1638}
+        fetchPriority="high"
+        className="absolute inset-0 h-full w-full object-cover object-[center_35%]"
       />
       <div className="absolute inset-0 bg-hero-overlay" />
       <div className="relative mx-auto max-w-7xl w-full px-6 pb-20 md:pb-32 pt-32">
@@ -254,10 +211,10 @@ function About() {
 
 function Beers() {
   return (
-    <section id="cervezas" className="relative py-28 md:py-40 bg-card/40 border-y border-border/40 overflow-hidden">
+    <section id="cervezas" className="relative pt-28 md:pt-40 bg-card/40 border-y border-border/40">
       <img src={waves} alt="" aria-hidden className="absolute inset-x-0 top-0 h-24 w-full object-cover opacity-20" />
       <div className="mx-auto max-w-7xl px-6">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-20">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-4 md:mb-0">
           <div>
             <p className="text-xs uppercase tracking-[0.3em] text-primary mb-4">La carta</p>
             <h2 className="font-display text-4xl md:text-6xl font-bold max-w-2xl leading-[1.05]">
@@ -272,36 +229,8 @@ function Beers() {
             recién salida de nuestra sala de cocción, sin filtros ni atajos. Caribe en estado puro.
           </p>
         </div>
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8 md:gap-10">
-          {beers.map((b, i) => (
-            <article
-              key={b.name}
-              className="group relative flex flex-col items-center text-center"
-            >
-              <div className="relative w-full aspect-[3/4] rounded-2xl overflow-hidden bg-gradient-to-b from-background/40 to-card/60 border border-border/40">
-                <div className="absolute inset-x-0 bottom-0 h-1/2 bg-[radial-gradient(ellipse_at_center,var(--color-primary)/25,transparent_70%)] opacity-40" />
-                <img
-                  src={b.image}
-                  alt={`Botella de cerveza artesanal ${b.name}`}
-                  loading="lazy"
-                  width={900}
-                  height={1200}
-                  className="relative h-full w-full object-contain p-6 transition duration-700 group-hover:scale-105 drop-shadow-2xl"
-                />
-                <span className="absolute top-4 left-4 font-display text-xs tracking-widest text-primary/80">
-                  0{i + 1}
-                </span>
-                <span className="absolute top-4 right-4 text-[10px] uppercase tracking-widest text-muted-foreground bg-background/60 backdrop-blur px-2 py-1 rounded-full border border-border/40">
-                  {b.abv}  {b.ibu}
-                </span>
-              </div>
-              <h3 className="mt-6 font-display text-2xl font-semibold">{b.name}</h3>
-              <p className="mt-1 text-sm text-primary/90 uppercase tracking-widest">{b.style}</p>
-              <p className="mt-4 text-muted-foreground leading-relaxed max-w-xs">{b.notes}</p>
-            </article>
-          ))}
-        </div>
       </div>
+      <BeerParade beers={beers} />
     </section>
   );
 }
@@ -605,9 +534,19 @@ function Franchise() {
 
 function WhereToFind() {
   const points = [
-    { name: "Cervecería Siete Olas", detail: "Calle 19 #4-12, Santa Marta", tag: "Punto principal" },
-    { name: "Club Siete Olas", detail: "Calle 29b #8-20 Esquina, Santa Marta", tag: "Placeholder" },
-    { name: "Distribuidores", detail: "Si tienes un bar o restaurante y quieres ofrecer nuestras cervezas, escríbenos.", tag: "B2B" },
+    {
+      name: "Cervecería Siete Olas",
+      detail: "Calle 19 #4-12, Santa Marta",
+      tag: "Punto principal",
+      maps: "https://maps.google.com/maps?daddr=Calle+19+%234-12+Santa+Marta+Colombia",
+    },
+    {
+      name: "Club Siete Olas",
+      detail: "Calle 29b #8-20 Esquina, Santa Marta",
+      tag: "Segunda sede",
+      maps: "https://maps.google.com/maps?daddr=Calle+29b+%238-20+Santa+Marta+Colombia",
+    },
+    { name: "Distribuidores", detail: "Si tienes un bar o restaurante y quieres ofrecer nuestras cervezas, escríbenos.", tag: "B2B", maps: "" },
   ];
   const msg = encodeURIComponent(
     "Hola Siete Olas, quiero saber dónde puedo conseguir sus cervezas.",
@@ -630,6 +569,16 @@ function WhereToFind() {
               </span>
               <h3 className="font-display text-xl font-semibold">{p.name}</h3>
               <p className="mt-3 text-muted-foreground leading-relaxed flex-1">{p.detail}</p>
+              {p.maps && (
+                <a
+                  href={p.maps}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="mt-5 inline-flex items-center gap-2 self-start rounded-full border border-border/60 px-5 py-2.5 text-sm font-semibold hover:border-primary/60 hover:text-primary transition"
+                >
+                  Cómo llegar →
+                </a>
+              )}
             </article>
           ))}
         </div>
@@ -748,6 +697,17 @@ function Visit({ onReserve }: { onReserve: () => void }) {
               Calle 19 #4-12<br />
               Santa Marta, Magdalena — Colombia
             </InfoRow>
+            <InfoRow label="Segunda sede">
+              Club Siete Olas · Calle 29b #8-20 Esquina<br />
+              <a
+                href="https://maps.google.com/maps?daddr=Calle+29b+%238-20+Santa+Marta+Colombia"
+                target="_blank"
+                rel="noreferrer"
+                className="text-base text-primary hover:underline"
+              >
+                Cómo llegar al Club →
+              </a>
+            </InfoRow>
             <InfoRow label="Teléfono">
               <a href="tel:+573235981754" className="hover:text-primary transition">
                 +57 323 598 1754
@@ -794,7 +754,7 @@ function Visit({ onReserve }: { onReserve: () => void }) {
               rel="noreferrer"
               className="inline-flex items-center gap-2 rounded-full border border-border/60 px-6 py-3 text-sm font-semibold hover:bg-foreground/5 transition"
             >
-              Cómo llegar
+              Cómo llegar a la sede principal
             </a>
           </div>
         </div>
@@ -845,8 +805,10 @@ function ReservationModal({ onClose }: { onClose: () => void }) {
     date: today,
     time: "19:00",
     people: "2",
+    sede: "principal" as "principal" | "club",
     occasion: "",
     notes: "",
+    sitio: "",
   });
 
   const update = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) =>
@@ -854,8 +816,23 @@ function ReservationModal({ onClose }: { onClose: () => void }) {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    // Guarda la reserva en la base de datos (si está activa) sin hacer esperar al cliente
+    void guardarReserva({
+      data: {
+        nombre: form.name,
+        celular: form.phone,
+        fecha: form.date,
+        hora: form.time,
+        personas: form.people,
+        sede: form.sede,
+        ocasion: form.occasion,
+        notas: form.notes,
+        sitio: form.sitio,
+      },
+    }).catch(() => {});
     const message =
       `Hola, quisiera realizar una reserva en Siete Olas Cervecería:\n\n` +
+      `• Sede: ${form.sede === "club" ? "Club Siete Olas" : "Sede principal"}\n` +
       `• Nombre: ${form.name}\n` +
       `• Teléfono: ${form.phone}\n` +
       `• Fecha: ${form.date}\n` +
@@ -912,6 +889,22 @@ function ReservationModal({ onClose }: { onClose: () => void }) {
                 <input required type="time" value={form.time} onChange={update("time")} className={inputClass} />
               </Field>
             </div>
+            <Field label="Sede" required>
+              <select value={form.sede} onChange={update("sede")} className={inputClass}>
+                <option value="principal">Sede principal · Calle 19 #4-12</option>
+                <option value="club">Club Siete Olas · Calle 29b #8-20</option>
+              </select>
+            </Field>
+            {/* Campo trampa para robots: las personas no lo ven */}
+            <input
+              type="text"
+              tabIndex={-1}
+              autoComplete="off"
+              aria-hidden="true"
+              value={form.sitio}
+              onChange={update("sitio")}
+              className="hidden"
+            />
             <Field label="Número de personas" required>
               <select value={form.people} onChange={update("people")} className={inputClass}>
                 {["1", "2", "3", "4", "5", "6", "7", "8", "9", "10+"].map((n) => (
@@ -957,9 +950,91 @@ function Field({ label, required, children }: { label: string; required?: boolea
   );
 }
 
+function Boletin() {
+  const [correo, setCorreo] = useState("");
+  const [acepta, setAcepta] = useState(false);
+  const [sitio, setSitio] = useState("");
+  const [estado, setEstado] = useState<"" | "enviando" | "listo">("");
+  const [error, setError] = useState("");
+  if (estado === "listo")
+    return (
+      <p role="status" className="text-sm text-center md:text-left">
+        ¡Listo! Te escribiremos con lanzamientos y eventos.
+      </p>
+    );
+  return (
+    <form
+      className="w-full max-w-md"
+      onSubmit={async (e) => {
+        e.preventDefault();
+        setError("");
+        setEstado("enviando");
+        try {
+          await suscribirBoletin({ data: { correo, aceptaDatos: acepta, sitio } });
+          setEstado("listo");
+        } catch (err) {
+          setError((err as Error).message);
+          setEstado("");
+        }
+      }}
+    >
+      <p className="font-display text-lg font-semibold">Lanzamientos y eventos en tu correo</p>
+      <div className="mt-3 flex gap-2">
+        <label className="sr-only" htmlFor="boletin-correo">
+          Correo
+        </label>
+        <input
+          id="boletin-correo"
+          type="email"
+          required
+          autoComplete="email"
+          value={correo}
+          onChange={(e) => setCorreo(e.target.value)}
+          placeholder="tu@correo.com"
+          className={inputClass}
+        />
+        <input
+          type="text"
+          tabIndex={-1}
+          autoComplete="off"
+          aria-hidden="true"
+          value={sitio}
+          onChange={(e) => setSitio(e.target.value)}
+          className="hidden"
+        />
+        <button
+          disabled={estado === "enviando"}
+          className="shrink-0 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground disabled:opacity-60"
+        >
+          {estado === "enviando" ? "Enviando…" : "Suscribirme"}
+        </button>
+      </div>
+      <label className="mt-2 flex items-start gap-2 text-xs text-muted-foreground">
+        <input
+          type="checkbox"
+          required
+          checked={acepta}
+          onChange={(e) => setAcepta(e.target.checked)}
+          className="mt-0.5 accent-[var(--primary)]"
+        />
+        Soy mayor de 18 años y autorizo a Siete Olas a usar mi correo para enviarme novedades
+        (Ley 1581 de 2012). Puedo darme de baja cuando quiera.
+      </label>
+      {error && (
+        <p role="alert" className="mt-2 text-xs text-red-300">
+          {error}
+        </p>
+      )}
+    </form>
+  );
+}
+
 function Footer() {
   return (
     <footer className="border-t border-border/60 py-12">
+      <div className="mx-auto max-w-7xl px-6 mb-10 flex justify-center md:justify-start">
+        <Boletin />
+      </div>
       <div className="mx-auto max-w-7xl px-6 flex flex-col md:flex-row items-center justify-between gap-6">
         <div className="flex items-center gap-2">
           <img src={logo} alt="CerveceríaSiete Olas" className="h-10 w-auto"/>

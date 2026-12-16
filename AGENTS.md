@@ -1,10 +1,6 @@
-<!-- LOVABLE:BEGIN -->
-> [!IMPORTANT]
-> This project is connected to [Lovable](https://lovable.dev). Avoid rewriting
-> published git history — force pushing, or rebasing/amending/squashing commits
-> that are already pushed — as it rewrites history on Lovable's side and the
-> user will likely lose their project history.
->
-> Commits you push to the connected branch sync back to Lovable and show up in
-> the editor, so keep the branch in a working state.
-<!-- LOVABLE:END -->
+# Indicaciones para asistentes de código
+
+- Sitio de Siete Olas Cervecería Artesanal (TanStack Start + React 19 + Tailwind 4), publicado en Cloudflare Workers.
+- Lee `DOCUMENTACION.md` antes de cambiar algo.
+- Las llaves secretas (Bold, Supabase, panel) solo se leen en el servidor, dentro de `src/server/` o en funciones de servidor. Nunca en componentes.
+- No reescribas el historial publicado de Git (force push, rebase o amend de commits ya subidos).
