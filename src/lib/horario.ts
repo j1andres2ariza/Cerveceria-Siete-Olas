@@ -17,7 +17,7 @@ export type Dia =
     };
 
 export const HORARIO: Dia[] = [
-  { es: "Domingo", en: "Sunday", abre: null, cierra: null },
+  { es: "Domingo", en: "Sunday", abre: "11:30", cierra: "22:00" },
   { es: "Lunes", en: "Monday", abre: "17:30", cierra: "22:30" },
   { es: "Martes", en: "Tuesday", abre: "11:30", cierra: "22:00" },
   { es: "Miércoles", en: "Wednesday", abre: "11:30", cierra: "22:00" },

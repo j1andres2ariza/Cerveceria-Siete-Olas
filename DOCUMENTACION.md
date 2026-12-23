@@ -177,13 +177,13 @@ Toda la portada, la tienda, el adelanto del menú, `/menu` y las reservas están
 - **Correo:** cerveceriasieteolas@gmail.com
 - **Instagram:** instagram.com/sieteolascerveceria
 - **Facebook:** facebook.com/Losbueosmomentosnuncaterminan
-- **Horario:** domingo cerrado · lunes 17:30–22:30 · martes, miércoles, viernes y sábado 11:30–22:00 · jueves 10:30–22:00
+- **Horario:** lunes 17:30–22:30 · martes, miércoles, viernes, sábado y domingo 11:30–22:00 · jueves 10:30–22:00
 
 ### Reservas
 
 `ReservationModal` se abre desde **Reservar mesa** (arriba y en la portada) o desde **Reservar aquí** en cada sede (llega con esa sede elegida). Pide sede, fecha, hora, personas, nombre, celular, ocasión y notas.
 
-- **Horas:** solo deja elegir horas en que el local está abierto, cada 30 minutos, hasta una hora antes de cerrar (`src/lib/horario.ts`). Si ese día está cerrado (domingo) lo avisa y no deja enviar. Si es hoy, quita las horas que ya pasaron. El servidor revisa lo mismo antes de guardar.
+- **Horas:** solo deja elegir horas en que el local está abierto, cada 30 minutos, hasta una hora antes de cerrar (`src/lib/horario.ts`). Si ese día está cerrado (hoy no hay ninguno) lo avisa y no deja enviar. Si es hoy, quita las horas que ya pasaron. El servidor revisa lo mismo antes de guardar.
 - **Grupos:** con más de 6 personas y menos de 24 horas de anticipación muestra un aviso.
 - **Al enviar:** guarda la reserva en la base de datos (aparece en /admin → Reservas con su sede) y muestra una pantalla de confirmación con el resumen, el botón **Confirmar por WhatsApp** (mensaje listo al restaurante) y **Agregar a mi calendario** (archivo .ics para el celular).
 - Si la base de datos no está configurada, el resumen y el WhatsApp siguen funcionando.
