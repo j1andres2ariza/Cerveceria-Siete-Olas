@@ -164,7 +164,7 @@ function Pago() {
         )}
         <div className="mt-8 flex flex-col gap-3">
           <a
-            href={`https://wa.me/573235981754?text=${encodeURIComponent(msg)}`}
+            href={`https://wa.me/573024866088?text=${encodeURIComponent(msg)}`}
             target="_blank"
             rel="noreferrer"
             className="rounded-full bg-primary px-6 py-3.5 font-semibold text-primary-foreground hover:shadow-glow transition"

@@ -73,6 +73,8 @@
   }
   html {
     scroll-behavior: smooth;
+    /* Para que la barra fija no tape el título al saltar a una sección */
+    scroll-padding-top: 4.5rem;
   }
   body {
     background-color: var(--color-background);

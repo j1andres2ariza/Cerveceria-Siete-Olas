@@ -1,6 +1,6 @@
 // ─────────────────────────────────────────────────────────────────────────────
 // Panel privado: /admin
-// Pedidos de la tienda, reservas y suscriptores del boletín.
+// Pedidos de la tienda, reservas, suscriptores del boletín y menú del restaurante.
 // Se entra con la contraseña de la variable de entorno ADMIN_PASSWORD.
 // ─────────────────────────────────────────────────────────────────────────────
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -18,6 +18,7 @@ import {
   type SuscriptorAdmin,
 } from "@/lib/admin";
 import { pesos } from "@/lib/tienda";
+import { MenuAdmin } from "@/components/MenuAdmin";
 
 export const Route = createFileRoute("/admin")({
   head: () => ({
@@ -31,7 +32,7 @@ export const Route = createFileRoute("/admin")({
 
 type Estado = Awaited<ReturnType<typeof estadoPanel>>;
 type Datos = Awaited<ReturnType<typeof datosPanel>>;
-type Pestana = "pedidos" | "reservas" | "boletin";
+type Pestana = "pedidos" | "reservas" | "boletin" | "menu";
 
 const ETIQUETA_PEDIDO: Record<string, { t: string; c: string }> = {
   pendiente: {
@@ -272,6 +273,7 @@ function Tablero({ onSesionVencida }: { onSesionVencida: () => void }) {
               `Reservas${reservasNuevas ? ` · ${reservasNuevas} nuevas` : ""}`,
             ],
             ["boletin", `Boletín · ${activos}`],
+            ["menu", "Menú"],
           ] as [Pestana, string][]
         ).map(([id, txt]) => (
           <button
@@ -295,7 +297,9 @@ function Tablero({ onSesionVencida }: { onSesionVencida: () => void }) {
           Actualizar
         </button>
       </div>
-      {!datos ? (
+      {pestana === "menu" ? (
+        <MenuAdmin onError={setError} />
+      ) : !datos ? (
         <p className="text-muted-foreground">Cargando…</p>
       ) : pestana === "pedidos" ? (
         <Pedidos pedidos={datos.pedidos} accion={accion} />

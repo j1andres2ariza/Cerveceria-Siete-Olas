@@ -108,3 +108,17 @@ alter table public.suscriptores  enable row level security;
 
 revoke all on public.pedidos, public.eventos_bold, public.reservas, public.suscriptores from anon, authenticated;
 grant all on public.pedidos, public.eventos_bold, public.reservas, public.suscriptores to service_role;
+
+-- ── Ajustes del menú (precio, destacado, agotado hoy) ────────────────────────
+-- Los platos viven en src/lib/menu.ts; aquí solo se guardan los cambios hechos
+-- desde /admin → Menú. Un plato sin fila usa los datos del archivo.
+create table if not exists public.menu_ajustes (
+  plato_id        text primary key,               -- id del plato en src/lib/menu.ts
+  precio          integer check (precio is null or precio >= 1000),
+  destacado       boolean,                        -- null = lo que diga el archivo
+  agotado_el      date,                           -- agotado solo ese día (hora Colombia)
+  actualizado_en  timestamptz not null default now()
+);
+alter table public.menu_ajustes enable row level security;
+revoke all on public.menu_ajustes from anon, authenticated;
+grant all on public.menu_ajustes to service_role;

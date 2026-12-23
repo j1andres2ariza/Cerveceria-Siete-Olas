@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-import type { Beer } from "@/lib/cervezas";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { cervezaEnIdioma, type Beer } from "@/lib/cervezas";
+import { useIdioma, type Idioma } from "@/lib/idioma";
 
 /*
   Desfile de botellas: al bajar por la página, las cervezas se deslizan de una en una.
@@ -18,6 +19,25 @@ const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 // Parte del recorrido que queda quieta al principio y al final (para entrar y salir con calma)
 const LEAD = 0.08;
 const FALLBACK = "#efa831";
+
+const TXT = {
+  es: {
+    alcohol: "de alcohol",
+    alc: "alc.",
+    anterior: "Cerveza anterior",
+    siguiente: "Cerveza siguiente",
+    ver: "Ver",
+    botella: "Botella de cerveza artesanal",
+  },
+  en: {
+    alcohol: "ABV",
+    alc: "ABV",
+    anterior: "Previous beer",
+    siguiente: "Next beer",
+    ver: "Show",
+    botella: "Bottle of craft beer",
+  },
+} satisfies Record<Idioma, Record<string, string>>;
 
 /** Aclara y aviva un color medio para que sirva como luz; si es casi gris, usa el ámbar de la marca. */
 function vivid(r: number, g: number, b: number) {
@@ -134,10 +154,16 @@ const fadeEdges: React.CSSProperties = {
   WebkitMaskComposite: "source-in",
 };
 
-export function BeerParade({ beers }: { beers: Beer[] }) {
+export function BeerParade({ beers: originales }: { beers: Beer[] }) {
+  const lang = useIdioma();
+  const tx = TXT[lang];
+  const beers = useMemo(
+    () => originales.map((b) => cervezaEnIdioma(b, lang)),
+    [originales, lang],
+  );
   const N = beers.length;
   const reduced = useReducedMotion();
-  const { colors, cutout } = useBeerLooks(beers);
+  const { colors, cutout } = useBeerLooks(originales);
   const wrap = useRef<HTMLDivElement>(null);
   const items = useRef<(HTMLDivElement | null)[]>([]);
   const f = useRef(0);
@@ -269,7 +295,7 @@ export function BeerParade({ beers }: { beers: Beer[] }) {
       <ul className="sr-only">
         {beers.map((b) => (
           <li key={b.name}>
-            {b.name}, {b.style}, {b.abv} de alcohol
+            {b.name}, {b.style}, {b.abv} {tx.alcohol}
             {b.ibu ? `, ${b.ibu} IBU` : ""}. {b.notes}
           </li>
         ))}
@@ -355,7 +381,8 @@ export function BeerParade({ beers }: { beers: Beer[] }) {
               {beer.name}
             </h3>
             <p className="mt-2 text-sm text-muted-foreground">
-              {beer.abv} alc.{beer.ibu ? ` · ${beer.ibu} IBU` : ""}
+              {beer.abv} {tx.alc}
+              {beer.ibu ? ` · ${beer.ibu} IBU` : ""}
             </p>
             <p className="mx-auto mt-3 max-w-md text-foreground/80 leading-relaxed">
               {beer.notes}
@@ -368,7 +395,7 @@ export function BeerParade({ beers }: { beers: Beer[] }) {
               type="button"
               onClick={() => goTo(Math.max(0, focus - 1))}
               disabled={focus === 0}
-              aria-label="Cerveza anterior"
+              aria-label={tx.anterior}
               className="grid h-11 w-11 place-items-center rounded-full border border-foreground/25 transition hover:bg-foreground/10 disabled:opacity-30"
             >
               ←
@@ -379,7 +406,7 @@ export function BeerParade({ beers }: { beers: Beer[] }) {
                   key={b.name + i}
                   type="button"
                   onClick={() => goTo(i)}
-                  aria-label={`Ver ${b.name}`}
+                  aria-label={`${tx.ver} ${b.name}`}
                   aria-current={i === focus}
                   className="grid h-8 place-items-center px-0.5"
                 >
@@ -400,7 +427,7 @@ export function BeerParade({ beers }: { beers: Beer[] }) {
               type="button"
               onClick={() => goTo(Math.min(N - 1, focus + 1))}
               disabled={focus === N - 1}
-              aria-label="Cerveza siguiente"
+              aria-label={tx.siguiente}
               className="grid h-11 w-11 place-items-center rounded-full border border-foreground/25 transition hover:bg-foreground/10 disabled:opacity-30"
             >
               →
@@ -414,6 +441,7 @@ export function BeerParade({ beers }: { beers: Beer[] }) {
 
 /** Versión sin movimiento, para quien desactivó las animaciones en su dispositivo. */
 function BeerGrid({ beers }: { beers: Beer[] }) {
+  const tx = TXT[useIdioma()];
   return (
     <div className="mx-auto max-w-7xl px-6 grid sm:grid-cols-2 lg:grid-cols-3 gap-8 md:gap-10">
       {beers.map((b, i) => (
@@ -424,7 +452,7 @@ function BeerGrid({ beers }: { beers: Beer[] }) {
           <div className="relative w-full aspect-[3/4] rounded-2xl overflow-hidden border border-border/40 bg-background/40">
             <img
               src={b.image}
-              alt={`Botella de cerveza artesanal ${b.name}`}
+              alt={`${tx.botella} ${b.name}`}
               loading="lazy"
               className="h-full w-full object-contain p-6"
             />

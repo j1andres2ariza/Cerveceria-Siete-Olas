@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { beers } from "@/lib/cervezas";
+import { beers, cervezaEnIdioma } from "@/lib/cervezas";
+import { useIdioma } from "@/lib/idioma";
 import {
   CAJAS,
   ENTREGAS,
-  PRECIOS_PROVISIONALES,
   PAGO_BOLD_ACTIVO,
   pesos,
   resumenCaja,
@@ -22,7 +22,7 @@ import { prepararPagoBold, type PagoPreparado } from "@/lib/pago-bold";
   Con PAGO_BOLD_ACTIVO = false (src/lib/tienda.ts) solo se pide por WhatsApp.
 */
 
-const WHATSAPP = "573235981754";
+const WHATSAPP = "573024866088";
 const BOLD_SCRIPT = "https://checkout.bold.co/library/boldPaymentButton.js";
 export const PEDIDO_KEY = "siete-olas:pedido";
 
@@ -82,9 +82,116 @@ function pintarBotonBold(caja: HTMLElement, p: PagoListo) {
   });
 }
 
+const TX = {
+  es: {
+    tag: "Tienda en línea",
+    titulo1: "Arma tu caja",
+    titulo2: "y llévala a casa.",
+    tamano: "Tamaño de la caja",
+    quitar: "Quitar",
+    agregar: "Agregar",
+    cajaCon: (n: number, de: number) => `Caja con ${n} de ${de} cervezas`,
+    deASeis: "Cada sabor entra de a 6. Luego puedes sumar de a una.",
+    precioCaja: "Precio de la caja",
+    porConfirmar: "Por confirmar",
+    segunZona: "Según la zona",
+    notaPorConfirmar: "Te confirmamos el valor por WhatsApp.",
+    pedirSinPrecio: "Pedir por WhatsApp",
+    vaciar: "Vaciar",
+    alPago: "Continuar al pago →",
+    aDatos: "Continuar con mis datos →",
+    faltan: (n: number) => `Faltan ${n}`,
+    volver: "← Volver a la caja",
+    comoRecibes: "¿Cómo la recibes?",
+    sinCosto: "Sin costo",
+    nombre: "Nombre completo *",
+    celular: "Celular *",
+    correo: "Correo *",
+    comprobante: "(ahí te llega el comprobante)",
+    direccion: "Dirección en Santa Marta *",
+    direccionPh: "Calle, número, barrio, apto",
+    notas: "Notas (opcional)",
+    mayor1: "Confirmo que soy ",
+    mayor2: "mayor de 18 años",
+    mayor3:
+      ". La venta de bebidas alcohólicas a menores de edad está prohibida (Ley 124 de 1994).",
+    datos:
+      "Autorizo el uso de mis datos para gestionar este pedido y su entrega (Ley 1581 de 2012).",
+    tuPedido: "Tu pedido",
+    total: "Total",
+    pedidoNo: "Pedido",
+    tocaBold: "Toca el botón de Bold para elegir cómo pagar.",
+    pedirWa: (t: string) => `Pedir por WhatsApp · ${t}`,
+    preparando: "Preparando el pago…",
+    pagar: (t: string) => `Pagar ${t} con Bold`,
+    notaBold:
+      "Tarjeta, PSE, Nequi y más. El pago se hace en la página segura de Bold.",
+    notaWa:
+      "Te escribimos por WhatsApp para confirmar tu pedido y la forma de pago.",
+    sinBold:
+      " Puedes enviarnos el pedido por WhatsApp y te enviamos el enlace de pago.",
+    prefieroWa: "Prefiero pedir por WhatsApp",
+    errorPago: "No se pudo iniciar el pago.",
+  },
+  en: {
+    tag: "Online shop",
+    titulo1: "Build your box",
+    titulo2: "and take it home.",
+    tamano: "Box size",
+    quitar: "Remove",
+    agregar: "Add",
+    cajaCon: (n: number, de: number) => `Box with ${n} of ${de} beers`,
+    deASeis: "Each flavor goes in 6 at a time. Then you can add one by one.",
+    precioCaja: "Box price",
+    porConfirmar: "To be confirmed",
+    segunZona: "Depends on the area",
+    notaPorConfirmar: "We'll confirm the price on WhatsApp.",
+    pedirSinPrecio: "Order on WhatsApp",
+    vaciar: "Clear",
+    alPago: "Continue to payment →",
+    aDatos: "Continue with my details →",
+    faltan: (n: number) => `${n} to go`,
+    volver: "← Back to the box",
+    comoRecibes: "How do you want it?",
+    sinCosto: "Free",
+    nombre: "Full name *",
+    celular: "Mobile number *",
+    correo: "Email *",
+    comprobante: "(we'll send the receipt there)",
+    direccion: "Address in Santa Marta *",
+    direccionPh: "Street, number, neighborhood, apt.",
+    notas: "Notes (optional)",
+    mayor1: "I confirm I am ",
+    mayor2: "over 18",
+    mayor3:
+      ". Selling alcoholic drinks to minors is prohibited (Colombian Law 124 of 1994).",
+    datos:
+      "I allow my data to be used to manage this order and its delivery (Colombian Law 1581 of 2012).",
+    tuPedido: "Your order",
+    total: "Total",
+    pedidoNo: "Order",
+    tocaBold: "Tap the Bold button to choose how to pay.",
+    pedirWa: (t: string) => `Order on WhatsApp · ${t}`,
+    preparando: "Preparing payment…",
+    pagar: (t: string) => `Pay ${t} with Bold`,
+    notaBold: "Card, PSE, Nequi and more. You pay on Bold's secure page.",
+    notaWa: "We'll message you on WhatsApp to confirm your order and payment.",
+    sinBold:
+      " You can send us the order on WhatsApp and we'll send you a payment link.",
+    prefieroWa: "I'd rather order on WhatsApp",
+    errorPago: "The payment could not be started.",
+  },
+};
+
 const vacio = (): Cantidades => Object.fromEntries(beers.map((b) => [b.id, 0]));
 
 export function ArmaTuCaja() {
+  const lang = useIdioma();
+  const tx = TX[lang];
+  const en = lang === "en";
+  const nombreCaja = (t: TipoCaja) =>
+    en ? CAJAS[t].en.nombre : CAJAS[t].nombre;
+  const entregaTxt = (k: Entrega) => (en ? ENTREGAS[k].en : ENTREGAS[k]);
   const [tipo, setTipo] = useState<TipoCaja>("six");
   const [cant, setCant] = useState<Cantidades>(vacio);
   const [paso, setPaso] = useState<"armar" | "datos">("armar");
@@ -122,7 +229,10 @@ export function ArmaTuCaja() {
   const caja = CAJAS[tipo];
   const total = Object.values(cant).reduce((a, b) => a + b, 0);
   const faltan = caja.tamano - total;
-  const errores = useMemo(() => validarCaja(tipo, cant), [tipo, cant]);
+  const errores = useMemo(
+    () => validarCaja(tipo, cant, lang),
+    [tipo, cant, lang],
+  );
   const lista = errores.length === 0;
   const sabores = beers.filter((b) => cant[b.id] > 0).length;
 
@@ -153,6 +263,10 @@ export function ArmaTuCaja() {
     Array.from({ length: cant[b.id] }, () => b),
   );
   const totalFinal = totalPedido(tipo, entrega);
+  // Bold solo cobra si está encendido y todo tiene precio
+  const conBold = PAGO_BOLD_ACTIVO && totalFinal !== null;
+  const costoTxt = (costo: number | null) =>
+    costo === null ? tx.segunZona : costo ? pesos(costo) : tx.sinCosto;
 
   const mensajeWhatsApp = () =>
     `Hola Siete Olas, quiero pedir una ${caja.nombre}:\n${beers
@@ -162,9 +276,15 @@ export function ArmaTuCaja() {
       entrega === "domicilio" && cliente.direccion
         ? ` (${cliente.direccion})`
         : ""
-    }\nTotal: ${pesos(totalFinal)}${cliente.nombre ? `\nA nombre de: ${cliente.nombre}` : ""}${
+    }\n${
+      totalFinal === null
+        ? `Valor: por confirmar${CAJAS[tipo].precio === null ? "" : ` (caja ${pesos(CAJAS[tipo].precio ?? 0)} + domicilio según la zona)`}`
+        : `Total: ${pesos(totalFinal)}`
+    }${cliente.nombre ? `\nA nombre de: ${cliente.nombre}` : ""}${
       cliente.celular ? `\nCelular: ${cliente.celular}` : ""
-    }${cliente.correo ? `\nCorreo: ${cliente.correo}` : ""}`;
+    }${cliente.correo ? `\nCorreo: ${cliente.correo}` : ""}${
+      en ? "\n(El cliente habla inglés)" : ""
+    }`;
 
   // Bold apagado: el formulario envía el pedido completo por WhatsApp
   const pedirPorWhatsApp = (e: React.FormEvent) => {
@@ -214,8 +334,7 @@ export function ArmaTuCaja() {
     } catch (err) {
       setEstado({
         cargando: false,
-        error:
-          err instanceof Error ? err.message : "No se pudo iniciar el pago.",
+        error: err instanceof Error ? err.message : tx.errorPago,
         sinBold: false,
       });
     }
@@ -230,18 +349,18 @@ export function ArmaTuCaja() {
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
           <div>
             <p className="text-xs uppercase tracking-[0.3em] text-primary mb-4">
-              Tienda en línea
+              {tx.tag}
             </p>
             <h2 className="font-display text-4xl md:text-6xl font-bold leading-[1.05]">
-              Arma tu caja
+              {tx.titulo1}
               <span className="block italic font-normal text-muted-foreground">
-                y llévala a casa.
+                {tx.titulo2}
               </span>
             </h2>
           </div>
           <div
             role="tablist"
-            aria-label="Tamaño de la caja"
+            aria-label={tx.tamano}
             className="inline-flex rounded-full border border-border/60 bg-card/60 p-1 self-start md:self-auto"
           >
             {(Object.keys(CAJAS) as TipoCaja[]).map((t) => (
@@ -252,7 +371,9 @@ export function ArmaTuCaja() {
                 onClick={() => cambiarTipo(t)}
                 className={`rounded-full px-5 py-2.5 text-sm font-semibold transition ${tipo === t ? "bg-primary text-primary-foreground" : "text-foreground/75 hover:text-foreground"}`}
               >
-                {CAJAS[t].nombre} · {pesos(CAJAS[t].precio)}
+                {nombreCaja(t)}
+                {CAJAS[t].precio !== null &&
+                  ` · ${pesos(CAJAS[t].precio ?? 0)}`}
               </button>
             ))}
           </div>
@@ -262,7 +383,9 @@ export function ArmaTuCaja() {
           <div className="grid lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] gap-10">
             {/* sabores */}
             <div>
-              <p className="mb-5 text-muted-foreground">{caja.regla}</p>
+              <p className="mb-5 text-muted-foreground">
+                {en ? caja.en.regla : caja.regla}
+              </p>
               <ul className="grid sm:grid-cols-2 gap-4">
                 {beers.map((b) => {
                   const n = cant[b.id];
@@ -289,7 +412,7 @@ export function ArmaTuCaja() {
                           {b.name}
                         </p>
                         <p className="text-xs uppercase tracking-widest text-muted-foreground truncate">
-                          {b.style}
+                          {cervezaEnIdioma(b, lang).style}
                         </p>
                       </div>
                       <div className="flex items-center gap-2">
@@ -297,7 +420,7 @@ export function ArmaTuCaja() {
                           type="button"
                           onClick={() => restar(b.id)}
                           disabled={!n}
-                          aria-label={`Quitar ${b.name}`}
+                          aria-label={`${tx.quitar} ${b.name}`}
                           className="grid h-10 w-10 place-items-center rounded-full border border-border/60 text-lg disabled:opacity-30 hover:bg-foreground/10"
                         >
                           −
@@ -314,8 +437,8 @@ export function ArmaTuCaja() {
                           disabled={faltan < pasoMas}
                           aria-label={
                             n === 0 && caja.minPorSabor > 1
-                              ? `Agregar ${caja.minPorSabor} ${b.name}`
-                              : `Agregar ${b.name}`
+                              ? `${tx.agregar} ${caja.minPorSabor} ${b.name}`
+                              : `${tx.agregar} ${b.name}`
                           }
                           className="grid h-10 min-w-10 place-items-center rounded-full bg-primary px-2 text-sm font-bold text-primary-foreground disabled:opacity-30"
                         >
@@ -334,7 +457,7 @@ export function ArmaTuCaja() {
             <div className="lg:sticky lg:top-24 self-start rounded-3xl border border-border/60 bg-card p-6 md:p-8">
               <div className="flex items-baseline justify-between">
                 <h3 className="font-display text-2xl font-semibold">
-                  {caja.nombre}
+                  {nombreCaja(tipo)}
                 </h3>
                 <span className="text-sm text-muted-foreground tabular-nums">
                   {total} / {caja.tamano}
@@ -351,7 +474,7 @@ export function ArmaTuCaja() {
                 style={{
                   gridTemplateColumns: `repeat(${tipo === "six" ? 3 : 6}, minmax(0, 1fr))`,
                 }}
-                aria-label={`Caja con ${total} de ${caja.tamano} cervezas`}
+                aria-label={tx.cajaCon(total, caja.tamano)}
               >
                 {Array.from({ length: caja.tamano }, (_, i) => {
                   const b = ranuras[i];
@@ -394,20 +517,17 @@ export function ArmaTuCaja() {
               )}
               {tipo === "x24" && sabores === 0 && (
                 <p className="mt-4 text-sm text-muted-foreground">
-                  Cada sabor entra de a 6. Luego puedes sumar de a una.
+                  {tx.deASeis}
                 </p>
               )}
               <div className="mt-6 flex items-end justify-between border-t border-border/60 pt-5">
-                <span className="text-muted-foreground">Precio de la caja</span>
-                <span className="font-display text-3xl font-bold">
-                  {pesos(caja.precio)}
+                <span className="text-muted-foreground">{tx.precioCaja}</span>
+                <span
+                  className={`font-display font-bold ${caja.precio === null ? "text-xl text-muted-foreground" : "text-3xl"}`}
+                >
+                  {caja.precio === null ? tx.porConfirmar : pesos(caja.precio)}
                 </span>
               </div>
-              {PRECIOS_PROVISIONALES && (
-                <p className="mt-1 text-right text-xs text-muted-foreground">
-                  Precio de ejemplo
-                </p>
-              )}
               <div className="mt-5 flex gap-3">
                 <button
                   type="button"
@@ -415,7 +535,7 @@ export function ArmaTuCaja() {
                   disabled={!total}
                   className="rounded-full border border-border/60 px-5 py-3 text-sm font-semibold disabled:opacity-40 hover:bg-foreground/5"
                 >
-                  Vaciar
+                  {tx.vaciar}
                 </button>
                 <button
                   type="button"
@@ -424,17 +544,17 @@ export function ArmaTuCaja() {
                   className="flex-1 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition hover:shadow-glow disabled:opacity-40"
                 >
                   {lista
-                    ? PAGO_BOLD_ACTIVO
-                      ? "Continuar al pago →"
-                      : "Continuar con mis datos →"
-                    : `Faltan ${Math.max(faltan, 0)}`}
+                    ? PAGO_BOLD_ACTIVO && caja.precio !== null
+                      ? tx.alPago
+                      : tx.aDatos
+                    : tx.faltan(Math.max(faltan, 0))}
                 </button>
               </div>
             </div>
           </div>
         ) : (
           <form
-            onSubmit={PAGO_BOLD_ACTIVO ? pagar : pedirPorWhatsApp}
+            onSubmit={conBold ? pagar : pedirPorWhatsApp}
             className="grid lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] gap-10"
           >
             <div className="space-y-6">
@@ -443,11 +563,11 @@ export function ArmaTuCaja() {
                 onClick={() => setPaso("armar")}
                 className="text-sm text-primary hover:underline"
               >
-                ← Volver a la caja
+                {tx.volver}
               </button>
               <fieldset>
                 <legend className="font-display text-2xl font-semibold mb-4">
-                  ¿Cómo la recibes?
+                  {tx.comoRecibes}
                 </legend>
                 <div className="grid sm:grid-cols-3 gap-3">
                   {(Object.keys(ENTREGAS) as Entrega[]).map((k) => (
@@ -464,15 +584,13 @@ export function ArmaTuCaja() {
                         className="sr-only"
                       />
                       <span className="block font-semibold">
-                        {ENTREGAS[k].nombre}
+                        {entregaTxt(k).nombre}
                       </span>
                       <span className="mt-1 block text-sm text-muted-foreground">
-                        {ENTREGAS[k].detalle}
+                        {entregaTxt(k).detalle}
                       </span>
                       <span className="mt-2 block text-sm text-primary">
-                        {ENTREGAS[k].costo
-                          ? pesos(ENTREGAS[k].costo)
-                          : "Sin costo"}
+                        {costoTxt(ENTREGAS[k].costo)}
                       </span>
                     </label>
                   ))}
@@ -480,7 +598,7 @@ export function ArmaTuCaja() {
               </fieldset>
               <div className="grid sm:grid-cols-2 gap-4">
                 <label className="block text-sm">
-                  Nombre completo *
+                  {tx.nombre}
                   <input
                     required
                     autoComplete="name"
@@ -492,7 +610,7 @@ export function ArmaTuCaja() {
                   />
                 </label>
                 <label className="block text-sm">
-                  Celular *
+                  {tx.celular}
                   <input
                     required
                     type="tel"
@@ -507,9 +625,9 @@ export function ArmaTuCaja() {
                   />
                 </label>
                 <label className="block text-sm sm:col-span-2">
-                  Correo *{" "}
+                  {tx.correo}{" "}
                   <span className="text-muted-foreground">
-                    {PAGO_BOLD_ACTIVO && "(ahí te llega el comprobante)"}
+                    {conBold && tx.comprobante}
                   </span>
                   <input
                     required
@@ -524,11 +642,11 @@ export function ArmaTuCaja() {
                 </label>
                 {entrega === "domicilio" && (
                   <label className="block text-sm sm:col-span-2">
-                    Dirección en Santa Marta *
+                    {tx.direccion}
                     <input
                       required
                       autoComplete="street-address"
-                      placeholder="Calle, número, barrio, apto"
+                      placeholder={tx.direccionPh}
                       className={input}
                       value={cliente.direccion}
                       onChange={(e) =>
@@ -538,7 +656,7 @@ export function ArmaTuCaja() {
                   </label>
                 )}
                 <label className="block text-sm sm:col-span-2">
-                  Notas (opcional)
+                  {tx.notas}
                   <textarea
                     rows={2}
                     className={input}
@@ -558,9 +676,9 @@ export function ArmaTuCaja() {
                   className="mt-0.5 h-5 w-5 accent-[var(--primary)]"
                 />
                 <span>
-                  Confirmo que soy <b>mayor de 18 años</b>. La venta de bebidas
-                  alcohólicas a menores de edad está prohibida (Ley 124 de
-                  1994).
+                  {tx.mayor1}
+                  <b>{tx.mayor2}</b>
+                  {tx.mayor3}
                 </span>
               </label>
               <label className="flex items-start gap-3 text-sm">
@@ -571,48 +689,51 @@ export function ArmaTuCaja() {
                   onChange={(e) => setDatosOk(e.target.checked)}
                   className="mt-0.5 h-5 w-5 accent-[var(--primary)]"
                 />
-                <span>
-                  Autorizo el uso de mis datos para gestionar este pedido y su
-                  entrega (Ley 1581 de 2012).
-                </span>
+                <span>{tx.datos}</span>
               </label>
             </div>
 
             <div className="lg:sticky lg:top-24 self-start rounded-3xl border border-border/60 bg-card p-6 md:p-8">
-              <h3 className="font-display text-2xl font-semibold">Tu pedido</h3>
+              <h3 className="font-display text-2xl font-semibold">
+                {tx.tuPedido}
+              </h3>
               <p className="mt-2 text-sm text-muted-foreground">
-                {caja.nombre}: {resumenCaja(cant)}
+                {nombreCaja(tipo)}: {resumenCaja(cant)}
               </p>
               <dl className="mt-5 space-y-2 text-sm">
                 <div className="flex justify-between">
-                  <dt>{caja.nombre}</dt>
-                  <dd className="tabular-nums">{pesos(caja.precio)}</dd>
+                  <dt>{nombreCaja(tipo)}</dt>
+                  <dd className="tabular-nums">
+                    {caja.precio === null
+                      ? tx.porConfirmar
+                      : pesos(caja.precio)}
+                  </dd>
                 </div>
                 <div className="flex justify-between">
-                  <dt>{ENTREGAS[entrega].nombre}</dt>
+                  <dt>{entregaTxt(entrega).nombre}</dt>
                   <dd className="tabular-nums">
-                    {ENTREGAS[entrega].costo
-                      ? pesos(ENTREGAS[entrega].costo)
-                      : "Sin costo"}
+                    {costoTxt(ENTREGAS[entrega].costo)}
                   </dd>
                 </div>
                 <div className="flex justify-between border-t border-border/60 pt-3 text-lg font-semibold">
-                  <dt>Total</dt>
-                  <dd className="tabular-nums">{pesos(totalFinal)}</dd>
+                  <dt>{tx.total}</dt>
+                  <dd className="tabular-nums">
+                    {totalFinal === null ? tx.porConfirmar : pesos(totalFinal)}
+                  </dd>
                 </div>
               </dl>
-              {PRECIOS_PROVISIONALES && (
+              {totalFinal === null && (
                 <p className="mt-1 text-right text-xs text-muted-foreground">
-                  Precios de ejemplo
+                  {tx.notaPorConfirmar}
                 </p>
               )}
               {boldListo && (
                 <div className="mt-6 rounded-2xl border border-primary/40 bg-primary/5 p-4 text-center">
                   <p className="text-sm font-semibold">
-                    Pedido {boldListo.orderId}
+                    {tx.pedidoNo} {boldListo.orderId}
                   </p>
                   <p className="mt-1 text-xs text-muted-foreground">
-                    Toca el botón de Bold para elegir cómo pagar.
+                    {tx.tocaBold}
                   </p>
                   <div
                     ref={cajaBold}
@@ -626,16 +747,16 @@ export function ArmaTuCaja() {
                 disabled={estado.cargando}
                 className="mt-6 w-full rounded-full bg-primary px-6 py-4 font-semibold text-primary-foreground transition hover:shadow-glow disabled:opacity-60"
               >
-                {!PAGO_BOLD_ACTIVO
-                  ? `Pedir por WhatsApp · ${pesos(totalFinal)}`
-                  : estado.cargando
-                    ? "Preparando el pago…"
-                    : `Pagar ${pesos(totalFinal)} con Bold`}
+                {totalFinal === null
+                  ? tx.pedirSinPrecio
+                  : !conBold
+                    ? tx.pedirWa(pesos(totalFinal))
+                    : estado.cargando
+                      ? tx.preparando
+                      : tx.pagar(pesos(totalFinal))}
               </button>
               <p className="mt-3 text-center text-xs text-muted-foreground">
-                {PAGO_BOLD_ACTIVO
-                  ? "Tarjeta, PSE, Nequi y más. El pago se hace en la página segura de Bold."
-                  : "Te escribimos por WhatsApp para confirmar tu pedido y la forma de pago."}
+                {conBold ? tx.notaBold : tx.notaWa}
               </p>
               {estado.error && (
                 <div
@@ -643,18 +764,17 @@ export function ArmaTuCaja() {
                   className="mt-4 rounded-xl border border-primary/40 bg-primary/10 p-3 text-sm"
                 >
                   {estado.error}
-                  {estado.sinBold &&
-                    " Puedes enviarnos el pedido por WhatsApp y te enviamos el enlace de pago."}
+                  {estado.sinBold && tx.sinBold}
                 </div>
               )}
-              {PAGO_BOLD_ACTIVO && (
+              {conBold && (
                 <a
                   href={`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(mensajeWhatsApp())}`}
                   target="_blank"
                   rel="noreferrer"
                   className="mt-4 block text-center text-sm font-semibold text-primary hover:underline"
                 >
-                  Prefiero pedir por WhatsApp
+                  {tx.prefieroWa}
                 </a>
               )}
             </div>

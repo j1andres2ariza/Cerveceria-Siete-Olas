@@ -127,7 +127,12 @@ export const prepararPagoBold = createServerFn({ method: "POST" })
       };
     }
 
-    const amount = String(totalPedido(data.tipo, data.entrega));
+    const total = totalPedido(data.tipo, data.entrega);
+    if (total === null)
+      throw new Error(
+        "Esta caja todavía no tiene precio. Pídela por WhatsApp y te confirmamos el valor.",
+      );
+    const amount = String(total);
     const orderId = `SO-${Date.now()}-${crypto.randomUUID().replace(/-/g, "").slice(0, 6).toUpperCase()}`;
     const caja = CAJAS[data.tipo];
     const description = limpiar(
@@ -147,7 +152,7 @@ export const prepararPagoBold = createServerFn({ method: "POST" })
     // Guarda el pedido antes de cobrar, para que ningún pago quede sin registro
     const base = db();
     if (base) {
-      const envio = ENTREGAS[data.entrega].costo;
+      const envio = ENTREGAS[data.entrega].costo ?? 0;
       const { error } = await base.from("pedidos").insert({
         order_id: orderId,
         tipo_caja: data.tipo,

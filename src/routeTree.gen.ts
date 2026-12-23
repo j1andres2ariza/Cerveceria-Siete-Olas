@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
+import { Route as MenuRouteImport } from './routes/menu'
 import { Route as PagoRouteImport } from './routes/pago'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as ApiBoldWebhookRouteImport } from './routes/api/bold/webhook'
@@ -23,6 +24,11 @@ const IndexRoute = IndexRouteImport.update({
 const AdminRoute = AdminRouteImport.update({
   id: '/admin',
   path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MenuRoute = MenuRouteImport.update({
+  id: '/menu',
+  path: '/menu',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PagoRoute = PagoRouteImport.update({
@@ -44,6 +50,7 @@ const ApiBoldWebhookRoute = ApiBoldWebhookRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
+  '/menu': typeof MenuRoute
   '/pago': typeof PagoRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/api/bold/webhook': typeof ApiBoldWebhookRoute
@@ -51,6 +58,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
+  '/menu': typeof MenuRoute
   '/pago': typeof PagoRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/api/bold/webhook': typeof ApiBoldWebhookRoute
@@ -59,22 +67,31 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
+  '/menu': typeof MenuRoute
   '/pago': typeof PagoRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/api/bold/webhook': typeof ApiBoldWebhookRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/admin' | '/pago' | '/sitemap.xml' | '/api/bold/webhook'
+  fullPaths:
+    '/' | '/admin' | '/menu' | '/pago' | '/sitemap.xml' | '/api/bold/webhook'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/admin' | '/pago' | '/sitemap.xml' | '/api/bold/webhook'
+  to: '/' | '/admin' | '/menu' | '/pago' | '/sitemap.xml' | '/api/bold/webhook'
   id:
-    '__root__' | '/' | '/admin' | '/pago' | '/sitemap.xml' | '/api/bold/webhook'
+    | '__root__'
+    | '/'
+    | '/admin'
+    | '/menu'
+    | '/pago'
+    | '/sitemap.xml'
+    | '/api/bold/webhook'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRoute
+  MenuRoute: typeof MenuRoute
   PagoRoute: typeof PagoRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   ApiBoldWebhookRoute: typeof ApiBoldWebhookRoute
@@ -94,6 +111,13 @@ declare module '@tanstack/react-router' {
       path: '/admin'
       fullPath: '/admin'
       preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/menu': {
+      id: '/menu'
+      path: '/menu'
+      fullPath: '/menu'
+      preLoaderRoute: typeof MenuRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/pago': {
@@ -123,6 +147,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRoute,
+  MenuRoute: MenuRoute,
   PagoRoute: PagoRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   ApiBoldWebhookRoute: ApiBoldWebhookRoute,

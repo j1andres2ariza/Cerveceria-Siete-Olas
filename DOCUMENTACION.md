@@ -2,7 +2,7 @@
 
 Sitio de una sola página de **Siete Olas Cervecería Artesanal** (Santa Marta, Colombia), publicado en **cerveceriasieteolas.com**.
 
-Última actualización de este documento: 10 de diciembre de 2026 (base de datos, panel y salida de Lovable).
+Última actualización de este documento: 23 de diciembre de 2026 (portada más corta y bilingüe, imágenes livianas, reservas con horario).
 
 ---
 
@@ -10,7 +10,7 @@ Sitio de una sola página de **Siete Olas Cervecería Artesanal** (Santa Marta, 
 
 | | |
 |---|---|
-| **Qué es** | Página de presentación con carta de cervezas, **tienda en línea (six pack y caja x24 con pago Bold)**, cocina, menú, experiencias, franquicia, puntos de venta, reservas y boletín. Pedidos, reservas y suscriptores se guardan en **Supabase** y se gestionan en el panel privado **/admin**. |
+| **Qué es** | Página de presentación **en español e inglés** con carta de cervezas, **tienda en línea (six pack y caja x24)**, cocina y **menú digital** (`/menu`), experiencias, franquicia, sedes, reservas y boletín. Pedidos, reservas y suscriptores se guardan en **Supabase** y se gestionan en el panel privado **/admin**. |
 | **Repositorio** | `github.com/j1andres2ariza/Cerveceria-Siete-Olas`, rama `main` |
 | **Base de datos** | **Supabase** (Postgres). Estructura en `supabase/schema.sql`. |
 | **Hosting** | **Cloudflare Workers**, publicado con Wrangler (`npm run deploy`). Ya **no depende de Lovable**. |
@@ -67,10 +67,11 @@ Cerveceria-Siete-Olas/
 ├── public/                     Archivos servidos tal cual
 │   ├── favicon.ico
 │   ├── robots.txt
-│   └── menu-siete-olas.pdf     (PDF de prueba de 1,6 KB; ver sección 12)
+│   └── menu-siete-olas.pdf     (PDF de prueba de 1,6 KB; ver sección 13)
 ├── src/
 │   ├── assets/                 Imágenes que importa el código
-│   │   └── cervezas/           Botellas recortadas y foto de portada (ver sección 6)
+│   │   ├── cervezas/           Botellas recortadas y foto de portada (ver sección 6)
+│   │   └── menu/               ★ Fotos de los platos (1200 px y 480 px, ver sección 12)
 │   ├── server/                 ★ Código SOLO de servidor (llaves secretas). Nunca llega al navegador
 │   │   ├── db.ts               Conexión a Supabase
 │   │   ├── bold.ts             Verifica la firma de los avisos de Bold y consulta pagos
@@ -80,11 +81,17 @@ Cerveceria-Siete-Olas/
 │   ├── components/
 │   │   ├── BeerParade.tsx      Animación de botellas que se deslizan
 │   │   ├── ArmaTuCaja.tsx      ★ Tienda: arma tu six pack o caja x24 y paga con Bold
+│   │   ├── MenuDigital.tsx     Menú digital (/menu): buscador, filtros, ficha del plato
+│   │   ├── AdelantoMenu.tsx    Adelanto del menú en la sección Cocina de la portada
+│   │   ├── PedidoMenu.tsx      "Tu pedido": barra abajo y hoja para enviar todo por WhatsApp
+│   │   ├── MenuAdmin.tsx       Pestaña Menú del panel: precios, agotado, destacados y QR
 │   │   └── ui/                 Componentes shadcn/ui
 │   ├── hooks/use-mobile.tsx
 │   ├── lib/
 │   │   ├── cervezas.ts         ★ Datos de las cervezas (id, nombre, estilo, foto, color)
 │   │   ├── tienda.ts           ★ Precios, cajas, reglas y costos de entrega de la tienda
+│   │   ├── menu.ts             ★ Platos del restaurante: categorías, precios, fotos, textos ES/EN
+│   │   ├── menu-ajustes.ts     Lee y guarda los cambios del menú hechos desde /admin
 │   │   ├── pago-bold.ts        Firma el pago de Bold, guarda el pedido y consulta su estado
 │   │   ├── contacto.ts         Guarda reservas y suscriptores del boletín
 │   │   ├── admin.ts            Funciones del panel (entrar, listar, cambiar estados)
@@ -95,7 +102,8 @@ Cerveceria-Siete-Olas/
 │   │   ├── __root.tsx          Estructura HTML, metadatos, fuentes, páginas 404 y de error
 │   │   ├── index.tsx           ★ La página principal completa
 │   │   ├── pago.tsx            Página /pago a la que Bold devuelve al cliente después de pagar
-│   │   ├── admin.tsx           ★ Panel privado /admin (pedidos, reservas, boletín)
+│   │   ├── menu.tsx            ★ Página /menu (menú digital; con ?mesa=7 para los QR)
+│   │   ├── admin.tsx           ★ Panel privado /admin (pedidos, reservas, boletín, menú)
 │   │   ├── api/bold/webhook.ts Recibe los avisos de pago de Bold
 │   │   └── sitemap[.]xml.ts    Genera /sitemap.xml
 │   ├── routeTree.gen.ts        Generado automáticamente: no editar
@@ -117,39 +125,55 @@ La página es un solo archivo con una función por sección, en este orden:
 
 | Sección | Función | Ancla | Qué contiene |
 |---|---|---|---|
-| Barra de navegación | `Nav` | — | Logo, enlaces a cada sección y botón **Reservar mesa** |
+| Barra de navegación | `Nav` | — | Ver "Barra de navegación" abajo |
 | Portada | `Hero` | `#top` | Foto de las siete botellas, título "Los buenos momentos nunca terminan." y botones |
 | Nosotros | `About` | — | Historia y presentación |
 | Cervezas | `Beers` | `#cervezas` | Título de la carta y la animación **BeerParade** |
-| Cocina | `Gastronomy` | `#cocina` | Platos destacados (`FoodCard`) |
-| Menú | `Menu` | `#menu` | Enlace al menú digital en Pirpos |
+| Tienda | `ArmaTuCaja` | `#tienda` | Six pack y caja x24 (ver sección 9) |
+| Cocina | `AdelantoMenu` | `#cocina` | Los más pedidos del menú con foto y precio (ver 12.5) |
 | Experiencias | `Experiences` | `#experiencias` | Cursos, visitas, eventos y stands con precio; cada uno abre WhatsApp con un mensaje listo |
-| Franquicia | `Franchise` | `#franquicia` | Invitación a franquiciar, por WhatsApp o correo |
-| Dónde comprar | `WhereToFind` | `#donde` | Puntos de venta |
-| Ambiente | `Ambience` | `#ambiente` | Fotos y texto del lugar |
-| Reseñas | `Testimonials` | — | Tres reseñas |
-| Visítanos | `Visit` | `#visitanos` | Dirección, teléfono, correo, redes, horario y botón de reservar |
-| Pie de página | `Footer` | — | Logo, redes y enlaces |
-| Reservas | `ReservationModal` | — | Formulario que arma el mensaje y abre WhatsApp |
+| Franquicia y distribución | `Franchise` | `#franquicia` | Franquicia / marca propia por WhatsApp o correo, y recuadro para bares y tiendas que quieren distribuir |
+| Visítanos | `Visit` | `#visitanos` | Ambiente (foto y rasgos), reseñas, las dos sedes con **Reservar aquí** y **Cómo llegar**, horario, teléfono, correo y redes |
+| Pie de página | `Footer` | — | Boletín, logo y redes |
+| Reservas | `ReservationModal` | — | Formulario de reserva (ver abajo) |
+
+Antes eran 13 secciones; el 23 de diciembre se quitaron las repetidas: "Menú" (ya está Cocina y `/menu`), "Dónde comprar" (las sedes pasaron a Visítanos y los distribuidores a Franquicia), y "Ambiente" y "Reseñas" se unieron con Visítanos.
+
+### Barra de navegación
+
+- **Computador y tablet (desde 768 px):** logo, cinco enlaces (Cervezas · Tienda · Menú · Eventos · Visítanos), botón **ES / EN** y **Reservar mesa**. Entre 768 y 1024 px el logo se ve sin el texto, para que todo quepa. "Menú" lleva a la sección Cocina y "Eventos" a Experiencias (Franquicia está justo debajo).
+- **Celular (menos de 768 px):** logo, **ES / EN** y botón ☰. El ☰ abre un panel con todas las secciones, **Menú completo** (`/menu`), **Reservar mesa** y **Escríbenos por WhatsApp**. Se cierra al elegir, con la X o con Escape.
+- Al bajar, la barra se hace un poco más baja y el enlace de la sección que se está viendo se resalta (lista `SECCIONES_NAV` en `index.tsx`).
+- `scroll-padding-top` en `src/styles.css` evita que la barra tape el título al saltar a una sección.
+
+### Español e inglés
+
+Toda la portada, la tienda, el adelanto del menú, `/menu` y las reservas están en los dos idiomas. El botón **ES / EN** está arriba a la derecha; la elección se guarda en el navegador (`src/lib/idioma.ts`). Si el visitante nunca eligió, se usa el idioma de su teléfono (español si está en español; si no, inglés).
+
+- Textos de la portada: objeto `T` al inicio de `src/routes/index.tsx` (`T.es` y `T.en`, mismas claves).
+- Tienda: `TX` en `src/components/ArmaTuCaja.tsx` y los campos `en` de `CAJAS` y `ENTREGAS` en `src/lib/tienda.ts`.
+- Cervezas: campo `en` (estilo y notas) de cada cerveza en `src/lib/cervezas.ts`.
+- Los mensajes de WhatsApp que recibe el restaurante (pedidos, cajas y reservas) llegan **siempre en español**; si el cliente usa la web en inglés se agrega "(El cliente habla inglés)".
 
 ### Dónde se edita cada dato
 
 | Dato | Ubicación |
 |---|---|
-| Número de WhatsApp | `WHATSAPP_NUMBER` al inicio de `index.tsx` (`573235981754`) |
+| Número de WhatsApp y teléfono visible | `WHATSAPP_NUMBER` y `TELEFONO_VISIBLE` al inicio de `index.tsx` |
+| Correo y redes | `CORREO`, `INSTAGRAM`, `FACEBOOK` al inicio de `index.tsx` |
+| Sedes (nombre, dirección, mapa) | `SEDES` al inicio de `index.tsx` |
+| Horario | `src/lib/horario.ts` (lo usan la tabla de horario y las reservas) |
+| Todos los textos (español e inglés) | Objeto `T` en `index.tsx` |
 | Cervezas | `src/lib/cervezas.ts` (ver sección 6) |
-| Reseñas | Lista `testimonials` en `index.tsx` |
-| Horario | Lista `hours` en `index.tsx` |
-| Experiencias y precios | Lista dentro de `Experiences()` (campos `title`, `desc`, `price`, `subject`) |
-| Puntos de venta | Lista `points` dentro de `WhereToFind()` |
-| Dirección, teléfono, correo, redes | Escritos dentro de `Visit()` y `Footer()` |
-| Enlace del menú | `Menu()` → `https://menu.pirpos.com/menu/699f817611792336c05a9a21` |
+| Reseñas | `T.es.visita.resenas` y `T.en.visita.resenas` |
+| Experiencias y precios | `T.es.experiencias.items` y `T.en.experiencias.items` |
 | Título y descripción para Google | `head()` en `src/routes/__root.tsx` |
 
 ### Datos de contacto actuales
 
 - **Dirección:** Calle 19 #4-12, Santa Marta, Magdalena
-- **Teléfono / WhatsApp:** +57 323 598 1754
+- **Teléfono / WhatsApp:** +57 302 486 6088
+- **Segunda sede:** Club Siete Olas, Calle 29b #8-20 Esquina
 - **Correo:** cerveceriasieteolas@gmail.com
 - **Instagram:** instagram.com/sieteolascerveceria
 - **Facebook:** facebook.com/Losbueosmomentosnuncaterminan
@@ -157,7 +181,12 @@ La página es un solo archivo con una función por sección, en este orden:
 
 ### Reservas
 
-`ReservationModal` pide nombre, teléfono, **sede**, fecha, hora, número de personas, ocasión y notas. Al enviar, **guarda la reserva en la base de datos** (aparece en /admin → Reservas) y abre `wa.me/573235981754` con el mensaje armado. Si la base de datos no está configurada, sigue funcionando solo por WhatsApp.
+`ReservationModal` se abre desde **Reservar mesa** (arriba y en la portada) o desde **Reservar aquí** en cada sede (llega con esa sede elegida). Pide sede, fecha, hora, personas, nombre, celular, ocasión y notas.
+
+- **Horas:** solo deja elegir horas en que el local está abierto, cada 30 minutos, hasta una hora antes de cerrar (`src/lib/horario.ts`). Si ese día está cerrado (domingo) lo avisa y no deja enviar. Si es hoy, quita las horas que ya pasaron. El servidor revisa lo mismo antes de guardar.
+- **Grupos:** con más de 6 personas y menos de 24 horas de anticipación muestra un aviso.
+- **Al enviar:** guarda la reserva en la base de datos (aparece en /admin → Reservas con su sede) y muestra una pantalla de confirmación con el resumen, el botón **Confirmar por WhatsApp** (mensaje listo al restaurante) y **Agregar a mi calendario** (archivo .ics para el celular).
+- Si la base de datos no está configurada, el resumen y el WhatsApp siguen funcionando.
 
 ### Boletín
 
@@ -185,12 +214,12 @@ Cervezas actuales:
 
 | Cerveza | Estilo | Alcohol | Imagen | Color |
 |---|---|---|---|---|
-| Cinto | Pale Ale | 4.3% | `botella-cinto.webp` | `#f2c230` |
-| Gayraca | Red Ale | 5.0% | `botella-gayraca.webp` | `#d8342c` |
-| Neguaje | Con Maracuyá | 4.0% · 25 IBU | `botella-neguaje.webp` | `#b5cf2a` |
-| Granate | Café | 6.0% | `botella-granate.webp` | `#4a5fd6` |
-| Chengue | Lulo | 5.0% | `botella-chengue.webp` | `#3f9a5c` |
-| Inca Inca | Miel | 4.3% | `botella-inca.webp` | `#f07f1d` |
+| Cinto | IPA | 4.3% | `botella-cinto.webp` | `#f2c230` |
+| Gayraca | Irish Red Ale | 5.0% | `botella-gayraca.webp` | `#d8342c` |
+| Neguanje | Kölsch con maracuyá | 4.0% · 25 IBU | `botella-neguaje.webp` (el `id` sigue siendo `neguaje`) | `#b5cf2a` |
+| Granate | Porter café | 6.0% | `botella-granate.webp` | `#4a5fd6` |
+| Chengue | Pale Ale de lulo | 5.0% | `botella-chengue.webp` | `#3f9a5c` |
+| Inca Inca | Golden con miel | 4.3% | `botella-inca.webp` | `#f07f1d` |
 
 #### Cambiar la foto de una cerveza
 
@@ -244,6 +273,19 @@ Agrega o borra su bloque `{ … }` en la lista `beers`. La animación se adapta 
 
 | Archivo | Uso |
 |---|---|
+| `cervezas/portada-siete-olas.webp` + `portada-1800/1200/800.webp` | Portada. El navegador descarga la versión del tamaño de la pantalla (celular: 64–480 KB según la pantalla; computador: 248 KB) |
+| `cervezas/botella-*.webp` | Botellas recortadas de la animación y de la tienda (~135 KB cada una) |
+| `logo.webp` | Logo de la barra y el pie (8 KB; antes `logo.png` de 1,9 MB) |
+| `arrecife-900.webp`, `arrecife-600.webp` | Foto de "Nuestra historia" (115 / 52 KB) |
+| `ambiente-1200.webp`, `ambiente-700.webp` | Foto de Visítanos (67 / 29 KB) |
+| `olas-textura.webp` | Textura de olas de fondo (19 KB) |
+| `menu/*.webp` | Fotos de los platos (ver 12.4) |
+
+**Ya no las usa el código** (se pueden borrar): `logo.png`, `Arrecife.jpg`, `ambience.jpg`, `waves-texture.jpg`, `carne.jpg`, `carnevip.jpg`, `arroz.jpg`, `burger.jpg`, `camarones.jpg`, `menu.jpg`, `food-*.jpg`, `Cervezas.jpg`, `Ipa Indian.jpg`, `Irish.jpg`, `Kolsh.jpg`, `Porter.jpg`, `Pale Ale.jpg`, `Golden.jpg`, `bottle-*.jpg`, `beer-golden.jpg`, `hero-beers.jpg` y `cervezas/cinto.webp`, `gayraca.webp`, etc. (las que no empiezan por "botella-").
+
+Las fotos originales de la sesión profesional están en Google Drive, en la carpeta **FOTO CERVEZAS** (33 fotos de 13 a 22 MB). **No deben subirse tal cual a la web**: hay que reducirlas a WEBP de pocos cientos de KB, como las de esta tabla.
+
+---|---|
 | `cervezas/portada-siete-olas.webp` | Portada: las siete botellas en fila (2400 × 1638, 490 KB) |
 | `cervezas/botella-*.webp` | Botellas recortadas de la animación (~135 KB cada una) |
 | `cervezas/cinto.webp`, `gayraca.webp`, … (sin "botella-") | Versiones de botella con jarra. **No se usan**; se pueden borrar. |
@@ -297,7 +339,8 @@ export const PAGO_BOLD_ACTIVO = false; // ← cambia a true para activar Bold
 Con `true` vuelve el botón *Pagar con Bold* (además deben estar guardadas `BOLD_API_KEY` y `BOLD_SECRET_KEY`, sección 9.3). El servidor también respeta este interruptor: con `false` no prepara ningún pago aunque alguien lo intente.
 
 ### 9.2 Cambiar precios, cajas y entregas: `src/lib/tienda.ts`
-- `PRECIOS_PROVISIONALES = true` muestra la etiqueta "Precios de ejemplo". **Los precios actuales ($54.000 six pack, $199.000 caja x24, $8.000 domicilio) son de ejemplo.** Pon los reales y cambia la constante a `false`.
+- **Precios por definir:** el six pack, la caja x24 y el domicilio tienen `null`. La web muestra "Por confirmar" / "Según la zona", el cliente pide por WhatsApp y el mensaje dice "Valor: por confirmar". Bold no cobra nada mientras algún precio sea `null`, aunque esté encendido.
+- Cuando tengas el precio, cambia `null` por el número (sin puntos, por ejemplo `54000`). El domicilio puede quedar en `null` si depende de la zona; las opciones de recoger cuestan `0`.
 - `CAJAS`: tamaño, mínimo por sabor y precio de cada caja.
 - `ENTREGAS`: opciones de entrega, dirección y costo.
 - El precio se calcula **en el servidor** (`pago-bold.ts`), así nadie puede cambiarlo desde el navegador.
@@ -320,7 +363,7 @@ Detalles técnicos: la firma de integridad es SHA-256 de `{orderId}{monto}{COP}{
 - Revisa con un asesor los requisitos para vender alcohol en línea y a domicilio en Santa Marta (verificación de edad al entregar, horarios, facturación electrónica).
 
 ### 9.5 Cómo llegar a la segunda sede
-En **Dónde encontrarnos** y en **Visítanos** hay un enlace "Cómo llegar" para el **Club Siete Olas (Calle 29b #8-20 Esquina)**, además del de la sede principal. Los enlaces abren Google Maps con la ruta. Se cambian en `WhereToFind()` y `Visit()` de `index.tsx` (campo `maps`).
+En **Visítanos** cada sede (principal y **Club Siete Olas, Calle 29b #8-20 Esquina**) tiene su botón "Cómo llegar", que abre Google Maps con la ruta. Se cambian en `SEDES` al inicio de `index.tsx` (campo `maps`).
 
 ---
 
@@ -415,31 +458,101 @@ Si falta la base de datos, la web sigue funcionando (reservas por WhatsApp, pago
 
 ---
 
-## 12. Problemas conocidos y pendientes
+## 12. Menú digital (`/menu`)
+
+> **Estado actual: la página `/menu` está APAGADA** (`MENU_PAGINA_ACTIVA = false` en `src/lib/menu.ts`).
+> - Quien entra a `/menu` (o a un QR viejo) va a la carta de Pirpos, y los botones "Ver la carta completa" llevan allá en otra pestaña.
+> - La sección **Cocina** de la portada sí funciona: los 6 más pedidos con foto y precio, la ficha del plato, la pinta sugerida y "Tu pedido" por WhatsApp.
+> - En /admin → Menú se siguen cambiando precios, «Más pedidos» y agotados (se ven en Cocina). Los QR de mesas están ocultos.
+> - El mapa del sitio no incluye `/menu`.
+>
+> Para encenderla: cambia a `MENU_PAGINA_ACTIVA = true`, haz commit y push. Todo lo de abajo describe la página encendida.
+
+### 12.1 Qué ve el cliente
+`https://cerveceriasieteolas.com/menu` (enlazado desde "Ver menú completo" y desde la sección Cocina):
+- **Buscador** (sin importar tildes) y **filtros**: Para compartir, Picante, Vegetariano, Sin mariscos, Sin cerdo.
+- **Los más pedidos** (carrusel) y **combos con cerveza** (solo los que tienen precio).
+- **Categorías** fijas arriba con el número de platos; tarjetas con foto, etiquetas (Picante, Vegetariano, Mariscos, Para 2+), cerveza sugerida y precio.
+- **Ficha del plato** al tocarlo: foto grande, descripción completa, cerveza sugerida, adiciones (patacón, guacamole, papa) que suman al total y botón **Pedir por WhatsApp** (al 302 486 6088) con el pedido escrito.
+- **ES / EN**: arranca en inglés si el teléfono está en otro idioma y recuerda la elección.
+- **Agotado hoy**: el plato sale en gris y sin botón de pedir.
+- **Sin señal**: después de abrirlo una vez, el menú queda guardado en el teléfono (`public/sw.js`).
+- **QR de mesa**: `/menu?mesa=7` muestra "Mesa 7" y lo agrega al mensaje de WhatsApp.
+
+### 12.2 Cambiar precios, destacados y agotados (sin tocar código)
+`/admin` → pestaña **Menú**:
+- **Precio**: escríbelo y sal del campo (o Enter); se guarda solo.
+- **Más pedidos**: enciende los platos que salen en el carrusel.
+- **Disponible hoy**: apágalo para marcarlo "Agotado hoy". Vuelve solo al día siguiente (hora de Colombia).
+- **QR para las mesas**: escribe el número de mesa y descarga el SVG para imprimir. Sin número, sale un QR general.
+
+Estos cambios se guardan en la tabla `menu_ajustes` de Supabase (corre otra vez `supabase/schema.sql`, que ya la incluye) y mandan sobre lo que dice `src/lib/menu.ts`. Sin base de datos, el menú funciona con los datos del archivo.
+
+### 12.3 Agregar o cambiar platos y textos: `src/lib/menu.ts`
+- Cada plato es una línea `p("id", "categoría", foto, precio, [etiquetas], "Cerveza", [nombre ES, descripción ES], [nombre EN, descripción EN], destacado)`.
+- **El `id` no se cambia** una vez publicado: es con lo que /admin guarda sus ajustes.
+- Etiquetas: `picante`, `veg`, `mariscos`, `grupo` (Para 2+) y `cerdo` (no se muestra, solo sirve para el filtro "Sin cerdo").
+- **Combos**: en `COMBOS`, pon el precio (`precio: 52000`) para que aparezcan; con `null` no se muestran.
+- **Adiciones**: en `ADICIONES`.
+- Textos y precios tomados de la carta de Pirpos (diciembre 2026). Revisa que estén al día.
+
+### 12.4 Fotos de los platos
+- Están en `src/assets/menu/`, cada una en dos tamaños: `nombre.webp` (1200 px de ancho) y `nombre-480.webp` (480 px). La web elige el tamaño según la pantalla.
+- Salen de la carpeta de Drive "resolución alta" (fotos DAG-…), recortadas en 4:3 y con el mismo ajuste de color.
+- Para una foto nueva: exporta las dos versiones en WebP, ponlas en `src/assets/menu/`, impórtalas al inicio de `menu.ts`, agrégalas a `FOTOS` y escribe su clave en el plato.
+- **Por revisar:** la foto de *Costilla BBQ* (DAG-94) y la de *Tenders de pescado* (DAG-67) se eligieron por parecido; cámbialas si no son esos platos. 13 platos no tienen foto y muestran su inicial.
+
+---
+
+### 12.5 Adelanto en la página principal
+
+La sección **Cocina** de la portada (`src/components/AdelantoMenu.tsx`) muestra hasta 6 platos marcados como **Más pedidos** (con foto y sin agotar), con foto, precio, una línea de descripción y la cerveza sugerida. Los botones de categoría llevan a esa parte de `/menu` (`/menu#menu-mar`, etc.). Al tocar un plato se abre la misma ficha del menú, con adiciones y pedido por WhatsApp, sin salir de la portada.
+
+No tiene datos propios: usa `src/lib/menu.ts` y los ajustes del panel (la ruta `/` carga `obtenerAjustesMenu()`). Para cambiar qué platos salen, activa o apaga **Más pedidos** en /admin → Menú.
+
+### 12.6 Pedido de varios platos ("Tu pedido")
+
+En la ficha de cada plato, el botón principal es **Agregar al pedido**. Al agregar algo aparece una barra fija abajo ("Tu pedido · 3 platos · 1 pinta · $112.000"). Al tocarla se abre el detalle, donde el cliente puede:
+
+- cambiar cantidades (− / +), o vaciar el pedido (pide tocar dos veces);
+- escribir mesa o nombre (si no entró por el QR de una mesa) y una nota para la cocina;
+- enviar todo en **un solo mensaje de WhatsApp**, en español, con cantidades, adiciones, subtotales, total y la mesa.
+
+La ficha también tiene **"+ Agregar una Cinto"** (la cerveza sugerida del plato): suma una pinta al pedido. Su precio está en `PINTA` (`src/lib/menu.ts`, $20.000) y se cambia sin tocar código en /admin → Menú → **Pinta de la casa**. Debajo sigue el enlace **"O pide solo este plato por WhatsApp"**.
+
+El pedido se guarda en el navegador del cliente (`localStorage`, `src/lib/pedido.ts`): sigue ahí si pasa de la portada a /menu o recarga. Solo guarda qué platos y cuántos; los precios se leen siempre del menú actual. Si un plato se marca agotado, sale en el pedido como "Agotado hoy" y no se envía.
+
+## 13. Problemas conocidos y pendientes
 
 | # | Problema | Dónde | Recomendación |
 |---|---|---|---|
 | 1 | Ya existe `.gitignore` (antes se llamaba `gitignore` sin punto y Git no lo aplicaba), pero `node_modules/`, `.output/` y `.wrangler/` **siguen dentro del repositorio** de antes. | raíz | Sacarlas una vez: `git rm -r --cached node_modules .output .wrangler` y hacer commit. Los archivos siguen en tu equipo. |
 | 2 | ~~La página declaraba idioma inglés.~~ Ahora es `es-CO` y las páginas de error están en español. | `__root.tsx` | Resuelto. |
-| 3 | El mapa del sitio no tiene dominio (`BASE_URL = ""`). | `sitemap[.]xml.ts` | `BASE_URL = "https://cerveceriasieteolas.com"`. |
+| 3 | ~~El mapa del sitio no tenía dominio.~~ Ahora usa `https://cerveceriasieteolas.com` e incluye `/menu`. | `sitemap[.]xml.ts` | Resuelto. |
 | 4 | Sin imagen para cuando se comparte el enlace en redes (`og:image`) y sin datos estructurados para Google. | `__root.tsx` | Agregar `og:image` y una ficha de negocio (JSON-LD tipo `Brewery` con dirección, horario y menú). |
-| 5 | `menu-siete-olas.pdf` es un PDF de prueba de 1,6 KB. | `public/` | Reemplazarlo por el menú real o eliminarlo. |
-| 6 | Neguaje tiene la misma descripción que Gayraca ("Maltas tostadas, caramelo suave…"). | `cervezas.ts` | Escribir su descripción real (Kölsch con maracuyá). |
-| 7 | Chengue dice "Lulo" en el estilo, pero su descripción habla de "plátano y clavo". | `cervezas.ts` | Unificar. |
-| 8 | El jueves abre a las 10:30 y los demás días a las 11:30. | `hours` | Confirmar si es correcto. |
-| 9 | ~~"Club Siete Olas" tenía la etiqueta `Placeholder`.~~ Ahora dice "Segunda sede". | `WhereToFind()` | Resuelto. |
-| 10 | Las reseñas no enlazan a la fuente (Tripadvisor). | `testimonials` | Agregar el enlace o la fuente. |
+| 5 | `menu-siete-olas.pdf` es un PDF de prueba de 1,6 KB y ya no se usa (el menú está en `/menu`). | `public/` | Eliminarlo. |
+| 6 | ~~Neguaje repetía la descripción de Gayraca y el nombre estaba escrito de dos formas.~~ Ahora es **Neguanje** en toda la web, con el estilo de la etiqueta (Kölsch con maracuyá) y una descripción propuesta. | `cervezas.ts` | Confirmar la descripción. |
+| 7 | ~~Estilos y descripciones que no cuadraban (Chengue, Inca Inca).~~ Los estilos ahora son los de las etiquetas: Cinto IPA, Gayraca Irish Red Ale, Neguanje Kölsch con maracuyá, Granate Porter café, Chengue Pale Ale de lulo, Inca Inca Golden con miel. Las descripciones de Neguaje, Chengue e Inca Inca son propuestas. | `cervezas.ts` | Confirmar las descripciones. |
+| 8 | El jueves abre a las 10:30 y los demás días a las 11:30. | `src/lib/horario.ts` | Confirmar si es correcto (también decide qué horas se pueden reservar). |
+| 9 | ~~"Club Siete Olas" tenía la etiqueta `Placeholder`.~~ Ahora dice "Segunda sede". | — | Resuelto. |
+| 10 | Las reseñas no enlazan a la fuente (Tripadvisor). | `T.es.visita.resenas` | Agregar el enlace o la fuente. |
 | 11 | El texto dice "seis cervezas", pero la portada muestra siete botellas (incluye Arrecife). | `Hero`, `Beers` | Decidir si Arrecife entra en la carta. |
-| 12 | Algunas imágenes pesan más de 1 MB. | `src/assets/` | Ver sección 7. |
+| 12 | ~~Algunas imágenes pesaban más de 1 MB.~~ Ahora todas las que se usan son WEBP livianas. Quedan archivos viejos sin uso. | `src/assets/` | Resuelto. Se pueden borrar los de la lista de la sección 7. |
 | 13 | Sin analítica ni aviso de mayoría de edad (+18), ni leyenda legal de alcohol en el pie de página. | — | Ver propuestas en la vista previa (Ley 30 de 1986, Ley 124 de 1994, Ley 1581 de 2012). |
-| 14 | Precios de la tienda de ejemplo. | `tienda.ts` | Ver sección 9.2. |
+| 14 | Precios de la tienda por definir (six pack, caja x24 y domicilio). | `tienda.ts` | Ver sección 9.2. |
 | 15 | El panel no envía avisos (correo o WhatsApp) cuando entra un pedido o una reserva. | — | Se puede agregar con un servicio de correo (p. ej. Resend) desde `src/server/pedidos.ts`. |
 
 ---
 
-## 13. Historial de cambios recientes
+## 14. Historial de cambios recientes
 
 **Diciembre de 2026**
+- **Menú digital `/menu`**: 30 platos con fotos, buscador, filtros, maridaje, ficha con adiciones y pedido por WhatsApp, ES/EN, sin conexión, QR por mesa; pestaña **Menú** en /admin para precios, destacados y agotados (22 dic).
+- **Adelanto del menú en la portada**: la sección Cocina muestra los más pedidos con foto y precio, categorías que llevan a /menu y la ficha del plato con pedido por WhatsApp (22 dic).
+- **Pedido de varios platos y pinta sugerida**: botón "Agregar al pedido", barra "Tu pedido" con un solo mensaje de WhatsApp, "+ Agregar una Cinto" en cada ficha y precio de la pinta editable en /admin. Protección CSRF en las funciones del servidor (`src/start.ts`) (23 dic).
+- **Portada más corta, bilingüe y liviana**: de 13 a 9 secciones (sin repetir menú, sedes ni reseñas), botón ES / EN en toda la web, imágenes en WEBP del tamaño justo (el logo pasó de 1,9 MB a 8 KB), y reservas con sede, horas según el horario, confirmación con resumen, WhatsApp y calendario. Teléfono visible corregido a +57 302 486 6088 (23 dic).
+- **Barra de navegación** en todas las pantallas (☰ en celular), con la sección actual resaltada; estilos de cerveza tomados de las etiquetas y descripciones corregidas (23 dic).
+- **Página `/menu` apagada** con el interruptor `MENU_PAGINA_ACTIVA` para publicar el resto; `/menu` lleva a la carta de Pirpos (23 dic).
 - **Pago con Bold apagado temporalmente** (`PAGO_BOLD_ACTIVO = false` en `tienda.ts`); la tienda pide por WhatsApp (16 dic).
 - **Salida de Lovable**: configuración propia de Vite, publicación en Cloudflare con Wrangler, sin paquetes ni código de Lovable (10 dic).
 - **Base de datos Supabase**: pedidos, avisos de Bold, reservas y boletín; **panel privado /admin**; **webhook de Bold** con verificación de firma (10 dic).

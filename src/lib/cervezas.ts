@@ -37,62 +37,91 @@ export type Beer = {
   image: string;
   /** Color de la luz en la animación (ej. "#f2c230"). Opcional. */
   color?: string;
+  /** Textos en inglés (si falta alguno, se muestra el de español) */
+  en?: { style?: string; notes?: string };
 };
+
+/** La cerveza con estilo y notas en el idioma pedido */
+export function cervezaEnIdioma(b: Beer, lang: "es" | "en"): Beer {
+  if (lang === "es" || !b.en) return b;
+  return { ...b, style: b.en.style ?? b.style, notes: b.en.notes ?? b.notes };
+}
 
 export const beers: Beer[] = [
   {
     id: "cinto",
     name: "Cinto",
-    style: "PALE ALE",
+    style: "IPA",
     abv: "4.3%",
     notes: "Suave, floral y refrescante como la brisa de El Rodadero.",
     image: cinto,
     color: "#f2c230",
+    en: {
+      style: "IPA",
+      notes: "Smooth, floral and refreshing like the breeze at El Rodadero.",
+    },
   },
   {
     id: "gayraca",
     name: "Gayraca",
-    style: "Red Ale",
+    style: "Irish Red Ale",
     abv: "5.0%",
     notes: "Maltas tostadas, caramelo suave y un cierre seco.",
     image: gayraca,
     color: "#d8342c",
+    en: { notes: "Toasted malts, soft caramel and a dry finish." },
   },
   {
     id: "neguaje",
-    name: "Neguaje",
-    style: "Con Maracuyá",
+    name: "Neguanje",
+    style: "Kölsch con maracuyá",
     abv: "4.0%",
     ibu: "25",
-    notes: "Maltas tostadas, caramelo suave y un cierre seco.",
+    notes: "Ligera y refrescante, con el aroma tropical del maracuyá.",
     image: neguaje,
     color: "#b5cf2a",
+    en: {
+      style: "Passion fruit Kölsch",
+      notes: "Light and refreshing, with the tropical aroma of passion fruit.",
+    },
   },
   {
     id: "granate",
     name: "Granate",
-    style: "Café",
+    style: "Porter café",
     abv: "6.0%",
     notes: "Café, cacao y notas de panela sobre un cuerpo sedoso.",
     image: granate,
     color: "#4a5fd6",
+    en: {
+      style: "Coffee porter",
+      notes: "Coffee, cocoa and panela notes over a silky body.",
+    },
   },
   {
     id: "chengue",
     name: "Chengue",
-    style: "Lulo",
+    style: "Pale Ale de lulo",
     abv: "5.0%",
-    notes: "Plátano y clavo, turbia y refrescante en cada sorbo.",
+    notes: "Cítrica y refrescante, con la acidez tropical del lulo.",
     image: chengue,
     color: "#3f9a5c",
+    en: {
+      style: "Lulo pale ale",
+      notes: "Citrusy and refreshing, with the tropical tang of lulo.",
+    },
   },
   {
     id: "inca",
     name: "Inca Inca",
-    style: "Miel",
+    style: "Golden con miel",
     abv: "4.3%",
-    notes: "Nuestra rotativa. Cada mes, una nueva ola por descubrir.",
+    notes: "Dorada y suave, con un final dulce de miel.",
     image: inca,
     color: "#f07f1d",
+    en: {
+      style: "Honey golden ale",
+      notes: "Golden and smooth, with a sweet honey finish.",
+    },
   },
 ];

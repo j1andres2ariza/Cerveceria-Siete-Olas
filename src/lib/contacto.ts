@@ -4,6 +4,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 import { createServerFn } from "@tanstack/react-start";
 import { db } from "@/server/db";
+import { ahoraBogota, horasParaReservar } from "@/lib/horario";
 
 const limpiar = (s: unknown, max: number) =>
   String(s ?? "")
@@ -47,10 +48,10 @@ export const guardarReserva = createServerFn({ method: "POST" })
     if (!/^(10\+|[1-9])$/.test(r.personas))
       throw new Error("Número de personas no válido.");
     // Bogotá es UTC-5: comparamos contra la fecha de hoy en Colombia
-    const hoy = new Date(Date.now() - 5 * 3600 * 1000)
-      .toISOString()
-      .slice(0, 10);
-    if (r.fecha < hoy) throw new Error("La fecha ya pasó.");
+    if (r.fecha < ahoraBogota().fecha) throw new Error("La fecha ya pasó.");
+    // Solo horas en que el local está abierto (src/lib/horario.ts)
+    if (!horasParaReservar(r.fecha).includes(r.hora))
+      throw new Error("Ese día y hora no recibimos reservas.");
     return r;
   })
   .handler(async ({ data }) => {
